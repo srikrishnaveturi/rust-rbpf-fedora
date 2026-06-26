@@ -48,18 +48,6 @@ use the "default" feature of the "%{crate}" crate.
 %files       -n %{name}+default-devel
 %ghost %{crate_instdir}/Cargo.toml
 
-%package     -n %{name}+cranelift-devel
-Summary:        %{summary}
-BuildArch:      noarch
-
-%description -n %{name}+cranelift-devel %{_description}
-
-This package contains library source intended for building other packages which
-use the "cranelift" feature of the "%{crate}" crate.
-
-%files       -n %{name}+cranelift-devel
-%ghost %{crate_instdir}/Cargo.toml
-
 %package     -n %{name}+std-devel
 Summary:        %{summary}
 BuildArch:      noarch
@@ -87,10 +75,16 @@ use the "std" feature of the "%{crate}" crate.
 
 %if %{with check}
 %check
-# JIT tests (ubpf_jit_x86_64) and JIT doctests require mprotect(PROT_EXEC|PROT_WRITE)
-# which is denied by SELinux deny_execmem policy in mock/Koji.
-# Run lib unit tests + all safe integration tests, skip JIT and doctests.
-%cargo_test -- --lib --test ubpf_vm --test assembler --test disassembler --test misc --test ubpf_verifier
+# * JIT tests (ubpf_jit_x86_64) and JIT doctests require
+#   mprotect(PROT_EXEC|PROT_WRITE) which is denied by SELinux deny_execmem
+#   policy in mock/Koji. Run lib unit tests + all safe integration tests, skip
+#   JIT and doctests.
+%cargo_test -- --lib
+%cargo_test -- --test assembler
+%cargo_test -- --test disassembler
+%cargo_test -- --test misc
+%cargo_test -- --test ubpf_verifier
+%cargo_test -- --test ubpf_vm
 %endif
 
 %changelog

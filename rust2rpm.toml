@@ -1,0 +1,16 @@
+[features]
+hide = ["cranelift"]
+
+[tests]
+run = [
+    "lib",
+    "test:assembler",
+    "test:disassembler",
+    "test:misc",
+    "test:ubpf_verifier",
+    "test:ubpf_vm",
+]
+comments = [
+    """\
+JIT tests (ubpf_jit_x86_64) and JIT doctests require mprotect(PROT_EXEC|PROT_WRITE) which is denied by SELinux deny_execmem policy in mock/Koji. Run lib unit tests + all safe integration tests, skip JIT and doctests.""",
+]
